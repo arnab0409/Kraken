@@ -1,6 +1,7 @@
 import { Hono } from "hono";
 import trade from "../utility/KrakenConfig";
 import { PRIVATE_KEY, PUBLIC_KEY } from "../utility/keys";
+import { handleKrakenAPISync } from "../utility/test";
 
 const futureRouter = new Hono(); 
 
@@ -50,7 +51,7 @@ futureRouter.get('/kraken/balance',async (c) => {
 
     const response = await trade({ 
         method: "GET",
-        path: "/derivatives/api/v3/accounts",
+        path: "/derivatives/api/v3/fills",
         publicKey: PUBLIC_KEY,
         privateKey: PRIVATE_KEY,
         environment: "https://demo-futures.kraken.com"
@@ -63,5 +64,42 @@ futureRouter.get('/kraken/balance',async (c) => {
         data:data
     });
 });
+
+futureRouter.get('/kraken/test',async (c) => {
+
+    console.log(PUBLIC_KEY);
+    console.log(PRIVATE_KEY);
+
+    const response = await trade({ 
+        method: "GET",
+        path: "/derivatives/api/v3/fills",
+        publicKey: PUBLIC_KEY,
+        privateKey: PRIVATE_KEY,
+        environment: "https://demo-futures.kraken.com"
+    });
+    const error = await response.json();
+
+    console.log(error);
+
+
+    return c.json({
+        message:"Positions",
+        data:error
+    });
+});
+
+futureRouter.get('/kraken/migartion-test',async (c) => {
+
+    console.log(PUBLIC_KEY);
+    console.log(PRIVATE_KEY);
+
+    const data = await handleKrakenAPISync({apiPublicKey:"Mw910lLjaWDNLQlc8/0psb3ew/nf7C7Dv8d+DVMfPiKgLrNAa95vU4Bi",apiPrivateKey:"KIxoAqjm8+BbG2AZadvw9PWvuaS/VWneP/q0GP4wZTzIGrNpVCZgLEg0T/6J2pkQNqz72Ot2CsthtPuAm4gE0Pnr"});
+    
+    return c.json({
+        message:"Positions",
+        data:data
+    });
+});
+
 
 export default futureRouter;

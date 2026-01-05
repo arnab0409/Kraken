@@ -3,7 +3,7 @@ import {URLSearchParams} from "url"
 
 function trade({method = "GET", path = "", query = {}, body = {}, nonce = "", publicKey = "", privateKey = "", environment = ""}) {
 
-    console.log(body);
+   console.log(body);
    let url = environment + path
    let queryString = ""
    if (Object.keys(query).length > 0) {
@@ -27,13 +27,16 @@ function trade({method = "GET", path = "", query = {}, body = {}, nonce = "", pu
 }
 
 function getSignature(privateKey = "", data = "", nonce = "", path = "") {
+   console.log("demo");
+   console.log(privateKey,data,nonce,path);
    return sign({
       privateKey: privateKey,
       message: createHash("sha256")
       .update(data + nonce + path.replace("/derivatives", ""))
       .digest("binary")
-   })
+   });
 }
+
 
 function sign({privateKey = "", message = ""}) {
    return createHmac(
@@ -56,4 +59,53 @@ function mapToURLValues(object: Record<string, any>): URLSearchParams {
 }
 
 
+
+// function trade({method = "GET", path = "", nonce = "", publicKey = "", privateKey = "", environment = ""}) {
+
+//    let url = environment + path
+   
+//    const headers:any = {}
+//    if (publicKey.length > 0) {
+//       headers["APIKey"] = publicKey
+//       headers["Authent"] = getSignature(privateKey, "", nonce, path)
+//       if (nonce.length > 0) {
+//          headers["Nonce"] = nonce
+//       }
+//    }
+
+//    return fetch(url, { method: method, headers: headers })
+// }
+
+// function getSignature(privateKey = "", data = "", nonce = "", path = "") {
+//    return sign({
+//       privateKey: privateKey,
+//       message: createHash("sha256")
+//       .update(data + nonce + path.replace("/derivatives", ""))
+//       .digest("binary")
+//    })
+// }
+
+// function sign({privateKey = "", message = ""}) {
+//    return createHmac(
+//       "sha512",
+//       Buffer.from(privateKey, "base64")
+//    )
+//    .update(message, "binary")
+//    .digest("base64")
+// }
+
+// function mapToURLValues(object: Record<string, any>): URLSearchParams {
+//   const entries: [string, string][] = Object.entries(object).map(([k, v]) => {
+//     if (typeof v === "object") {
+//       v = JSON.stringify(v)
+//     }
+//     return [k, String(v)]
+//   })
+
+//   return new URLSearchParams(entries);
+// }
+
+
 export default trade;
+
+
